@@ -1,13 +1,30 @@
 <script lang="ts">
 	import './layout.css';
-	import favicon from '#lib/assets/favicon.svg';
+	import Header from '#lib/components/Header.svelte';
 	import type { LayoutProps } from './$types';
-
 	let { children }: LayoutProps = $props();
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" type="image/webp" href="/images/branding/mfs-emblem.webp" /><meta
+		name="theme-color"
+		content="#100b20"
+	/>
 </svelte:head>
-
-{@render children()}
+<a class="skip-link" href="#main">Skip to content</a>
+<Header />
+<main id="main" class="shell">{@render children()}</main>
+<footer class="site-footer">
+	<a href="/">
+		<img src="/images/branding/wordmark.webp" width="300" height="100" alt="The Misfit Manual" />
+	</a>
+	<p>
+		<strong>Built by players. For players.</strong><br /><span class="gold">
+			Learn. Strategize. Grow Together.
+		</span>
+	</p>
+	<small>
+		[MFS] Misfits of Chaos · Server 86 · Unofficial community guide. Not affiliated with Top Force's
+		developer.
+	</small>
+</footer>
