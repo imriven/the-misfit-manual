@@ -11,14 +11,27 @@
 	} from '#lib/utils/time.js';
 	let expanded = $state(false);
 	let offset = $state(0);
-	let reset = $state('00:00');
+	let reset = $state('02:00');
 	let twelveHour = $state(false);
+	let resetMode = $state<'pacific-seasonal' | 'fixed'>('pacific-seasonal');
 	const key = 'misfit-clock-v1';
 
 	onMount(() => {
 		try {
 			const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
-			if (validSettings(saved)) settings.set(saved);
+			if (validSettings(saved)) {
+				// Migrate the prior default; preserve genuinely customized fixed-reset schedules.
+				settings.set({
+					...saved,
+					resetMode:
+						saved.resetMode ??
+						(saved.offsetMinutes === 0 &&
+						saved.resetMinute === 0 &&
+						[0, 2].includes(saved.resetHour)
+							? 'pacific-seasonal'
+							: 'fixed')
+				});
+			}
 			twelveHour = localStorage.getItem('misfit-12-hour') === 'true';
 		} catch {
 			/* The defaults are safe if local storage is unavailable. */
@@ -31,13 +44,14 @@
 
 	function updateFields() {
 		offset = $settings.offsetMinutes;
+		resetMode = $settings.resetMode ?? 'fixed';
 		reset = [$settings.resetHour, $settings.resetMinute]
 			.map((n) => String(n).padStart(2, '0'))
 			.join(':');
 	}
 	function save() {
 		const [resetHour, resetMinute] = reset.split(':').map(Number);
-		const value = { offsetMinutes: offset, resetHour, resetMinute, confirmed: true };
+		const value = { offsetMinutes: offset, resetHour, resetMinute, resetMode, confirmed: true };
 		if (!validSettings(value)) return;
 		settings.set(value);
 		try {
@@ -97,15 +111,7 @@
 			⚙
 		</button>
 	</div>
-	{#if !$settings.confirmed}<button
-			class="clock-note"
-			onclick={() => {
-				updateFields();
-				expanded = !expanded;
-			}}
-		>
-			Preview timing · UTC / 00:00 reset · tap to configure
-		</button>{/if}
+
 	{#if expanded}
 		<form
 			class="settings-panel"
@@ -116,7 +122,8 @@
 		>
 			<strong>Server clock settings</strong>
 			<p>
-				Set these to match the clock and reset time in your game. No live game connection is used.
+				Set the server offset to match your in-game clock. UTC is the default; no live game
+				connection is used.
 			</p>
 			<label>
 				Server time zone <select bind:value={offset}>
@@ -127,7 +134,21 @@
 						</option>{/each}
 				</select>
 			</label>
-			<label>Daily reset (server time) <input type="time" bind:value={reset} required /></label>
+			<label>
+				Reset schedule
+				<select bind:value={resetMode}>
+					<option value="pacific-seasonal">Pacific seasonal (6 PM PST / 5 PM PDT)</option>
+					<option value="fixed">Custom fixed server time</option>
+				</select>
+			</label>
+			{#if resetMode === 'fixed'}
+				<label>Daily reset (server time) <input type="time" bind:value={reset} required /></label>
+			{:else}
+				<p>
+					Reset switches automatically on Pacific daylight-saving dates. The countdown uses the
+					actual next reset instant worldwide.
+				</p>
+			{/if}
 			<label class="inline-label">
 				<input type="checkbox" bind:checked={twelveHour} /> 12-hour clock
 			</label>
@@ -137,7 +158,7 @@
 					type="button"
 					onclick={restore}
 				>
-					Restore preview
+					Restore default
 				</button>
 			</div>
 		</form>

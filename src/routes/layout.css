@@ -162,19 +162,7 @@ li {
 	letter-spacing: 0.055em;
 	white-space: nowrap;
 }
-.header-inner nav {
-	display: flex;
-	gap: 20px;
-	font-size: 0.85rem;
-	font-weight: 650;
-	color: #d4c8e8;
-}
-.header-inner nav a:hover {
-	color: var(--gold);
-}
-.menu-button {
-	display: none;
-}
+
 .clock-wrap {
 	grid-column: 1/-1;
 	position: relative;
@@ -211,8 +199,7 @@ li {
 	font-weight: 750;
 	white-space: nowrap;
 }
-.clock-settings,
-.menu-button {
+.clock-settings {
 	color: #f1d6ff;
 	border: 1px solid #654387;
 	border-radius: 8px;
@@ -292,9 +279,7 @@ li {
 	.header-inner {
 		grid-template-columns: auto 1fr;
 	}
-	.header-inner nav {
-		justify-content: flex-end;
-	}
+
 	.clock-grid {
 		grid-template-columns: repeat(3, minmax(0, 1fr)) 42px;
 	}
@@ -668,20 +653,7 @@ td.use {
 	.header-inner {
 		gap: 6px;
 	}
-	.menu-button {
-		display: block;
-		width: 44px;
-	}
-	.header-inner nav {
-		display: none;
-		grid-column: 1/-1;
-		flex-wrap: wrap;
-		padding: 6px;
-		gap: 14px;
-	}
-	.header-inner nav.open {
-		display: flex;
-	}
+
 	.clock-cell {
 		padding: 5px;
 	}
@@ -732,5 +704,289 @@ td.use {
 	*::after {
 		transition: none !important;
 		scroll-behavior: auto !important;
+	}
+}
+
+/* Keep frequently used actions within thumb reach on every page. */
+:root {
+	--bottom-nav-height: 70px;
+}
+body {
+	padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+}
+html {
+	scroll-padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 12px);
+}
+#manual-search,
+#today {
+	scroll-margin-top: 165px;
+}
+.bottom-nav {
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	z-index: 25;
+	padding-bottom: env(safe-area-inset-bottom, 0px);
+	background: #160f25f7;
+	border-top: 1px solid #7650a8;
+	box-shadow: 0 -6px 22px #0008;
+	backdrop-filter: blur(12px);
+}
+.bottom-nav-inner {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	align-items: stretch;
+	margin-inline: auto;
+	max-width: 660px;
+	height: var(--bottom-nav-height);
+	gap: 4px;
+	padding: 5px 6px 4px;
+}
+.bottom-nav-inner > a,
+.bottom-nav-inner > button {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	min-width: 0;
+	color: #c8b5e2;
+	font-size: clamp(0.65rem, 2.5vw, 0.78rem);
+	font-weight: 700;
+	border-radius: 9px;
+	border: 1px solid transparent;
+	white-space: nowrap;
+}
+.bottom-nav-inner svg,
+.search-close svg {
+	width: 23px;
+	height: 23px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.65;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.bottom-nav-inner > .selected {
+	color: #fff;
+	background: #392250;
+	border-color: #9260d5;
+}
+.bottom-nav .today-tab {
+	color: #ffce61;
+}
+.bottom-nav .today-tab.selected {
+	background: #3a2a20;
+	border-color: #dbb455;
+}
+.bottom-nav-inner > a:hover,
+.bottom-nav-inner > button:hover {
+	background: #30203f;
+}
+
+/* The bottom navigation replaces the old top menu. */
+.header-inner {
+	grid-template-columns: 1fr;
+	gap: 7px;
+}
+.brand {
+	width: fit-content;
+}
+.brand img {
+	width: 64px;
+	height: 64px;
+}
+.brand:hover strong {
+	color: var(--gold);
+}
+@media (max-width: 640px) {
+	.brand img {
+		width: 55px;
+		height: 55px;
+	}
+}
+/* Shift the artwork as a whole: keep the embedded logo and tagline readable. */
+.hero-banner,
+.site-footer img {
+	transform: translateY(var(--parallax-offset, 0px));
+}
+@media (prefers-reduced-motion: reduce) {
+	.hero-banner,
+	.site-footer img {
+		transform: none;
+	}
+}
+@media (min-width: 900px) {
+	.header-inner {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+		gap: 16px;
+	}
+	.clock-wrap {
+		grid-column: 2;
+	}
+}
+.settings-panel {
+	max-height: min(65vh, calc(100dvh - 230px));
+}
+
+/* Keep the logo visibly centered, and retain the three-clock command bar below it. */
+.header-inner {
+	grid-template-columns: 1fr;
+	justify-items: center;
+	gap: 6px;
+}
+.brand {
+	flex-direction: column;
+	text-align: center;
+	gap: 2px;
+	margin-inline: auto;
+}
+.brand strong {
+	font-size: 0.86rem;
+}
+.brand small {
+	font-size: 0.58rem;
+}
+.clock-wrap {
+	grid-column: 1;
+	width: 100%;
+}
+@media (min-width: 900px) {
+	.header-inner .clock-wrap {
+		max-width: 850px;
+	}
+}
+.search-scope {
+	padding-inline: 2px;
+}
+.search-results .search-match {
+	font-size: 0.78rem;
+	line-height: 1.4;
+	color: #dbd0ed;
+	overflow-wrap: anywhere;
+}
+.creator-credit {
+	font-size: 0.88rem;
+	color: #d2c3e6;
+}
+.creator-credit a {
+	color: #ffce61;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.creator-credit a:hover {
+	color: #fff1c3;
+}
+#manual-search,
+#today,
+.day-panel,
+#shortcut,
+#speedups {
+	scroll-margin-top: 184px;
+}
+
+/* A footer-anchored search sheet, with a scrollable result list. */
+.bottom-nav {
+	bottom: var(--keyboard-inset, 0px);
+}
+.bottom-nav-inner > button {
+	background: transparent;
+}
+.bottom-nav-inner > button.selected {
+	background: #392250;
+}
+.floating-search {
+	position: absolute;
+	bottom: calc(100% + 9px);
+	left: 50%;
+	transform: translateX(-50%);
+	width: min(calc(100% - 22px), 660px);
+	max-height: min(
+		460px,
+		calc(
+			var(--search-viewport-height, 100dvh) - var(--bottom-nav-height) -
+				env(safe-area-inset-bottom, 0px) - 28px
+		)
+	);
+	display: flex;
+	flex-direction: column;
+	padding: 13px;
+	background: #1b132c;
+	border: 1px solid #9c75d3;
+	border-radius: 15px;
+	box-shadow:
+		0 12px 36px #000b,
+		0 0 20px #8a42d631;
+	overflow: hidden;
+	animation: search-pop 160ms ease-out both;
+}
+@keyframes search-pop {
+	from {
+		opacity: 0;
+		translate: 0 8px;
+	}
+	to {
+		opacity: 1;
+		translate: 0 0;
+	}
+}
+.floating-search .search-section {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	gap: 7px;
+}
+.search-heading {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+.search-close {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	flex-shrink: 0;
+	border: 1px solid #7956a2;
+	border-radius: 8px;
+	color: #f1e4ff;
+	background: #302044;
+}
+.search-close svg {
+	width: 20px;
+	height: 20px;
+}
+.search-close:hover {
+	background: #4a2d65;
+}
+.floating-search .search-field,
+.floating-search .search-scope {
+	flex-shrink: 0;
+}
+.floating-search .search-field input {
+	font-size: 16px;
+	padding-block: 11px;
+}
+.floating-search .search-results {
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 8px;
+}
+.floating-search .search-results a {
+	display: grid;
+	padding: 9px 12px;
+	color: inherit;
+	white-space: normal;
+}
+.floating-search .search-results a:hover {
+	background: #37254f;
+}
+@media (prefers-reduced-motion: reduce) {
+	.floating-search {
+		animation: none;
 	}
 }

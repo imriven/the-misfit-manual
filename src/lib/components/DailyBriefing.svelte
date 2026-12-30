@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { clock, settings } from '#lib/utils/time.js';
+	import { clock } from '#lib/utils/time.js';
 </script>
 
 <section
@@ -13,7 +13,6 @@
 			<h2 id="briefing-title">{$clock ? $clock.day.name : 'Loading daily briefing…'}</h2>
 			{#if $clock}<p class="subtle">
 					{$clock.day.weekday} · Day {$clock.day.day}
-					{#if !$settings.confirmed}· Preview schedule{/if}
 				</p>{/if}
 		</div>
 		<a class="primary" href={$clock ? '/events#day-' + $clock.day.day : '/events'}>

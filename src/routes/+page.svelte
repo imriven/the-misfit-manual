@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { parallax } from '#lib/utils/parallax.js';
 	import { categories } from '#lib/data/navigation.js';
 	import NavigationCard from '#lib/components/NavigationCard.svelte';
-	import SearchBar from '#lib/components/SearchBar.svelte';
 	import DailyBriefing from '#lib/components/DailyBriefing.svelte';
 	import WebsiteShortcut from '#lib/components/WebsiteShortcut.svelte';
 </script>
@@ -13,7 +13,7 @@
 	/>
 </svelte:head>
 <h1 class="sr-only">The Misfit Manual: Your unofficial Top Force survival guide</h1>
-<div class="hero-banner">
+<div class="hero-banner" {@attach parallax('hero')}>
 	<img
 		src="/images/branding/hero-banner.webp"
 		width="1672"
@@ -22,7 +22,6 @@
 		fetchpriority="high"
 	/>
 </div>
-<SearchBar />
 <DailyBriefing />
 <section aria-labelledby="category-heading" class="categories-section">
 	<div class="section-heading">

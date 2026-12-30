@@ -1,9 +1,8 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 	import { duelDays, speedupRows } from '#lib/data/events.js';
-	import { clock, settings } from '#lib/utils/time.js';
+	import { clock } from '#lib/utils/time.js';
 	import DailyBriefing from '#lib/components/DailyBriefing.svelte';
-	import SearchBar from '#lib/components/SearchBar.svelte';
 	let { data }: PageProps = $props();
 	let category = $derived(data.category);
 </script>
@@ -19,14 +18,12 @@
 	</div>
 </section>
 {#if category.slug === 'events'}
-	<DailyBriefing />
+	<div id="today"><DailyBriefing /></div>
 	<section class="panel">
 		<h2>Alliance Duel · Weekly overview</h2>
 		<p class="subtle">
 			Community strategy based on supplied in-game scoring references. Verify your own event
-			schedule and bonuses. {$settings.confirmed
-				? 'Clock uses your saved timing.'
-				: 'Today indicator uses preview UTC timing until confirmed.'}
+			schedule and bonuses.
 		</p>
 		<div class="week-nav">
 			{#each duelDays as day}<a
@@ -105,5 +102,4 @@
 		</ul>
 		<a class="primary" href="/events">Explore the daily VS guide ›</a>
 	</section>
-	<SearchBar />
 {/if}

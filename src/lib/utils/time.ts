@@ -6,19 +6,63 @@ export type ClockSettings = {
 	resetHour: number;
 	resetMinute: number;
 	confirmed: boolean;
+	resetMode?: 'pacific-seasonal' | 'fixed';
 };
 export const defaults: ClockSettings = {
 	offsetMinutes: 0,
-	resetHour: 0,
+	resetHour: 2,
 	resetMinute: 0,
-	confirmed: false
+	confirmed: false,
+	resetMode: 'pacific-seasonal'
 };
 export const settings = writable<ClockSettings>(defaults);
 export const now = writable<number | null>(null);
 export const DAY_MS = 86_400_000;
 
+// Pacific date keys are UTC-midnight numbers, used only for calendar arithmetic.
+const pacificDateFormatter = new Intl.DateTimeFormat('en-US', {
+	timeZone: 'America/Los_Angeles',
+	year: 'numeric',
+	month: 'numeric',
+	day: 'numeric'
+});
+const pacificHourFormatter = new Intl.DateTimeFormat('en-US', {
+	timeZone: 'America/Los_Angeles',
+	hour: 'numeric',
+	hourCycle: 'h23'
+});
+
+function pacificDateKey(timestamp: number) {
+	const parts = pacificDateFormatter.formatToParts(new Date(timestamp));
+	const get = (type: string) => Number(parts.find((part) => part.type === type)?.value);
+	return Date.UTC(get('year'), get('month') - 1, get('day'));
+}
+
+/** Community-confirmed rule: 6 PM PST, 5 PM PDT.
+ * At 20:00 UTC on the Pacific calendar date, local time is 12 PST or 13 PDT.
+ * Its reset is therefore 02:00 UTC next day in winter, or 00:00 UTC in summer.
+ */
+export function pacificResetForDate(dateKey: number) {
+	const daylight = Number(pacificHourFormatter.format(new Date(dateKey + 20 * 3_600_000))) === 13;
+	return dateKey + (daylight ? 24 : 26) * 3_600_000;
+}
+
 export function getEventTime(timestamp: number, config: ClockSettings) {
 	const server = timestamp + config.offsetMinutes * 60_000;
+	if (config.resetMode === 'pacific-seasonal') {
+		const today = pacificDateKey(timestamp);
+		const todayReset = pacificResetForDate(today);
+		const resetPassed = timestamp >= todayReset;
+		// A Sunday evening reset starts Monday's VS theme; a Monday evening reset starts Tuesday's.
+		const eventDate = today + (resetPassed ? DAY_MS : 0);
+		const nextReset = resetPassed ? pacificResetForDate(today + DAY_MS) : todayReset;
+		return {
+			serverDate: new Date(server),
+			day: duelDays[(new Date(eventDate).getUTCDay() + 6) % 7],
+			remaining: nextReset - timestamp,
+			nextReset
+		};
+	}
 	const resetOffset = (config.resetHour * 60 + config.resetMinute) * 60_000;
 	const eventTime = server - resetOffset;
 	const eventStart = Math.floor(eventTime / DAY_MS) * DAY_MS;
@@ -26,7 +70,8 @@ export function getEventTime(timestamp: number, config: ClockSettings) {
 	return {
 		serverDate: new Date(server),
 		day: duelDays[(weekday + 6) % 7],
-		remaining: eventStart + DAY_MS - eventTime
+		remaining: eventStart + DAY_MS - eventTime,
+		nextReset: timestamp + eventStart + DAY_MS - eventTime
 	};
 }
 
@@ -59,6 +104,7 @@ export function validSettings(value: unknown): value is ClockSettings {
 		Number.isInteger(v.resetMinute) &&
 		v.resetMinute >= 0 &&
 		v.resetMinute < 60 &&
-		typeof v.confirmed === 'boolean'
+		typeof v.confirmed === 'boolean' &&
+		(v.resetMode === undefined || v.resetMode === 'pacific-seasonal' || v.resetMode === 'fixed')
 	);
 }
