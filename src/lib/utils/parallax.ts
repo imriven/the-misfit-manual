@@ -1,39 +1,36 @@
-// A Svelte attachment: the image stays readable, with only a small scroll-driven offset.
-// No scroll-linked layout changes, and no animation when reduced motion is requested.
-export function parallax(mode: 'hero' | 'wordmark' = 'hero') {
+// Animate only transparent artwork inside the banner, not the banner itself.
+export function parallax(layer: 'emblem' | 'wordmark') {
 	return (node: HTMLElement) => {
 		const media = window.matchMedia('(prefers-reduced-motion: reduce)');
 		let frame = 0;
-		let previous = 0;
 
 		function render() {
 			frame = 0;
-			const rect = node.getBoundingClientRect();
-			let offset = 0;
-			if (!media.matches && rect.bottom > 0 && rect.top < window.innerHeight) {
-				const mobile = window.innerWidth < 650;
-				const limit = mode === 'hero' ? (mobile ? 10 : 15) : 7;
-				// The whole hero moves, never cropping the text embedded in the supplied banner.
-				const movement =
-					mode === 'hero'
-						? window.scrollY * 0.075
-						: (window.innerHeight / 2 - (rect.top - previous + rect.height / 2)) * 0.035;
-				offset = Math.max(-limit, Math.min(limit, movement));
-			}
-			previous = offset;
+			// The parent is stationary relative to the page and defines the clipping area.
+			const bannerHeight = node.parentElement?.clientHeight ?? 0;
+			const distance = Math.max(0, window.scrollY);
+			const progress = Math.min(1, distance / Math.max(1, bannerHeight * 0.6));
+			const depth = layer === 'emblem' ? 0.105 : 0.04;
+			const offset = media.matches ? 0 : progress * bannerHeight * depth;
 			node.style.setProperty('--parallax-offset', offset + 'px');
 		}
+
 		function schedule() {
 			if (!frame) frame = window.requestAnimationFrame(render);
 		}
+
 		window.addEventListener('scroll', schedule, { passive: true });
 		window.addEventListener('resize', schedule);
 		media.addEventListener('change', schedule);
+		const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+		if (node.parentElement) observer?.observe(node.parentElement);
 		schedule();
+
 		return () => {
 			window.removeEventListener('scroll', schedule);
 			window.removeEventListener('resize', schedule);
 			media.removeEventListener('change', schedule);
+			observer?.disconnect();
 			if (frame) window.cancelAnimationFrame(frame);
 			node.style.removeProperty('--parallax-offset');
 		};

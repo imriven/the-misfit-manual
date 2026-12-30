@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Category } from '#lib/data/navigation.js';
+	import { isGuidePublished, type Category } from '#lib/data/navigation.js';
 	let { category }: { category: Category } = $props();
 </script>
 
@@ -16,6 +16,7 @@
 	<div class="card-copy">
 		<h3>{category.title}</h3>
 		<p>{category.description}</p>
+		{#if !isGuidePublished(category.slug)}<p class="card-status">Coming soon</p>{/if}
 		<span aria-hidden="true">›</span>
 	</div>
 </a>

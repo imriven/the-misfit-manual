@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isGuidePublished } from '#lib/data/navigation.js';
 	import { clock } from '#lib/utils/time.js';
 </script>
 
@@ -15,8 +16,12 @@
 					{$clock.day.weekday} · Day {$clock.day.day}
 				</p>{/if}
 		</div>
-		<a class="primary" href={$clock ? '/events#day-' + $clock.day.day : '/events'}>
-			Today's guide <span aria-hidden="true">›</span>
+		<a
+			class="primary"
+			href={isGuidePublished('events') && $clock ? '/events#day-' + $clock.day.day : '/events'}
+		>
+			{isGuidePublished('events') ? "Today's guide" : 'Full guide coming soon'}
+			<span aria-hidden="true">›</span>
 		</a>
 	</div>
 	{#if $clock}

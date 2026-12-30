@@ -1,6 +1,5 @@
 <script lang="ts">
 	import './layout.css';
-	import { parallax } from '#lib/utils/parallax.js';
 	import Header from '#lib/components/Header.svelte';
 	import BottomNav from '#lib/components/BottomNav.svelte';
 	import type { LayoutProps } from './$types';
@@ -18,13 +17,7 @@
 <main id="main" class="shell">{@render children()}</main>
 <footer class="site-footer">
 	<a href="/">
-		<img
-			{@attach parallax('wordmark')}
-			src="/images/branding/wordmark.webp"
-			width="300"
-			height="100"
-			alt="The Misfit Manual"
-		/>
+		<img src="/images/branding/wordmark.webp" width="300" height="100" alt="The Misfit Manual" />
 	</a>
 	<p>
 		<strong>Built by players. For players.</strong><br /><span class="gold">

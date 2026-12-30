@@ -89,3 +89,11 @@ export const categories: Category[] = [
 		topics: ['Abbreviations', 'Definitions', 'VS', 'RSS', 'UR', 'NAP']
 	}
 ];
+
+// Add a guide's slug here when its reference content is ready to publish.
+// The homepage preview stays available while the individual guides are in development.
+const publishedGuideSlugs = new Set<string>([]);
+
+export function isGuidePublished(slug: string): boolean {
+	return publishedGuideSlugs.has(slug);
+}

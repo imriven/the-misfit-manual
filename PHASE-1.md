@@ -64,7 +64,7 @@ There is no missing configuration: this specific SvelteKit version configures it
 
 ## Timing and data caveats
 
-No game API or official reset offset has been verified. The clock initially displays a visibly labeled UTC / midnight preview. Use the gear button to match your in-game server clock and reset time. Settings are stored on your device, not in a database. The system computes the day after shifting for the chosen reset; it assumes Monday through Saturday VS themes and Sunday preparation. If the game follows another weekly order, adjust data/events.ts. Time comes from the device clock, not a server API. Fixed offsets do not automatically follow daylight savings changes.
+The observed game clock was 22:26 at 16:26 Pacific standard time, implying UTC−02:00. The clock, daily reset, and VS day now use this same fixed server offset worldwide; midnight server time is the reset. No live game API or official timezone has been verified, so the fixed-offset assumption can be revised centrally in `src/lib/utils/time.ts` if new observations differ. Local time uses the visitor's device timezone; the gear changes only the display format, which is saved on the device. The older per-device reset and offset settings are ignored so all players share the same schedule. Monday through Saturday VS themes and Sunday preparation still follow `data/events.ts`.
 
 The Day 1–6 focus/save lists come from the supplied screenshots and our discussion. Recommendations are strategic guidance, not game restrictions. The site doesn't pretend to know live Arms Race windows or player-specific point multipliers. These are follow-up work. The non-event pages are landing pages with planned topics, not finished guides; searching currently searches category keywords and VS-day summaries only. Full glossary, reference content, calculators, bookmarks and exact scoring tables are later phases.
 
@@ -76,7 +76,7 @@ The shortcut offers a Windows .url download and device-specific instructions. It
 - npm run check: passed with zero errors or warnings.
 - npm run build: passed (adapter-auto reports no production target because this is not deployed).
 - HTTP smoke test: all category routes, artwork assets, weekly day panels, speed-up table and unknown route handling.
-- Clock tests: UTC midnight and Sunday/Monday rollover, custom offset and reset time, settings validation.
+- Clock tests: server midnight, Sunday/Monday rollover, winter/summer UTC instants, and countdown boundaries.
 - Browser/device interaction testing was not completed because the workspace Chromium executable was missing. Please verify the following locally.
 
 ### Your local acceptance checklist
@@ -84,7 +84,7 @@ The shortcut offers a Windows .url download and device-specific instructions. It
 - Open homepage on desktop, then use browser developer tools to emulate a 390px wide phone. Check that all 10 cards are visible and no horizontal scrolling is needed.
 - Scroll down and confirm the server/local/reset bar remains visible.
 - Search for "radar", "HQ", "shards" and "speed-ups". Click a result.
-- Open the settings gear, set your server offset, reset time and clock format. Reload and verify the same settings are retained.
+- Open the settings gear, choose the 12-hour display format, and reload to verify that the preference is retained. Server reset is the same for everyone.
 - Open Event Center and jump to each day. Check the focus list, save list and speed-up chart.
 - Open the shortcut options. On desktop, inspect the downloaded .url or copy the link. Do not install an app.
 - Click Home and all navigation tiles, including Resources & Economy and Field Glossary.

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
+	import { isGuidePublished } from '#lib/data/navigation.js';
 	import { duelDays, speedupRows } from '#lib/data/events.js';
 	import { clock } from '#lib/utils/time.js';
 	import DailyBriefing from '#lib/components/DailyBriefing.svelte';
@@ -17,7 +18,13 @@
 		<p>{category.description}</p>
 	</div>
 </section>
-{#if category.slug === 'events'}
+{#if !isGuidePublished(category.slug)}
+	<section class="panel coming-soon-panel" id={category.slug === 'events' ? 'today' : undefined}>
+		<h2>Coming soon</h2>
+		<p>We're building this guide. Check back for updates!</p>
+		<a class="primary" href="/">Back to the survival guide</a>
+	</section>
+{:else if category.slug === 'events'}
 	<div id="today"><DailyBriefing /></div>
 	<section class="panel">
 		<h2>Alliance Duel · Weekly overview</h2>

@@ -1,19 +1,21 @@
 <script lang="ts">
-	import { categories } from '#lib/data/navigation.js';
+	import { categories, isGuidePublished } from '#lib/data/navigation.js';
 	import { duelDays } from '#lib/data/events.js';
 	let { onClose, onResult }: { onClose: () => void; onResult: () => void } = $props();
 	let query = $state('');
 	let entries = [
 		...categories.map((c) => ({
 			title: c.title,
-			detail: c.description,
+			detail: isGuidePublished(c.slug) ? c.description : 'Coming soon',
+			searchText: c.description,
 			href: '/' + c.slug,
 			content: c.topics,
 			color: c.color
 		})),
-		...duelDays.map((d) => ({
+		...(isGuidePublished('events') ? duelDays : []).map((d) => ({
 			title: d.weekday + ' · ' + d.name,
 			detail: 'Daily VS strategy',
+			searchText: 'Daily VS strategy',
 			href: '/events#day-' + d.day,
 			content: [...d.focus, ...d.save, d.strategy, d.prepare],
 			color: d.color
@@ -25,7 +27,7 @@
 		words.length
 			? entries
 					.filter((entry) => {
-						const searchable = [entry.title, entry.detail, ...entry.content]
+						const searchable = [entry.title, entry.detail, entry.searchText, ...entry.content]
 							.join(' ')
 							.toLowerCase();
 						return words.every((word) => searchable.includes(word));
@@ -65,10 +67,12 @@
 			aria-describedby="search-scope"
 		/>
 	</div>
-	<p class="subtle search-scope" id="search-scope">Search guide topics and daily VS strategies.</p>
+	<p class="subtle search-scope" id="search-scope">
+		Search guide topics. Unpublished guides are marked coming soon.
+	</p>
 	{#if query.trim()}
 		<div class="search-results" aria-live="polite">
-			<p class="subtle">{results.length} matching categories or VS days</p>
+			<p class="subtle">{results.length} matching guides</p>
 			{#each results as result}
 				<a href={result.href} style:--accent={result.color} onclick={onResult}>
 					<strong>{result.title}</strong><small>{result.detail}</small>

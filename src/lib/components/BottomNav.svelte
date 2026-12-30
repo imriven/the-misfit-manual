@@ -3,6 +3,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { tick } from 'svelte';
 	import SearchBar from './SearchBar.svelte';
+	import { isGuidePublished } from '#lib/data/navigation.js';
 	import { clock } from '#lib/utils/time.js';
 
 	let searchOpen = $state(false);
@@ -51,7 +52,9 @@
 		};
 	});
 
-	let todayHref = $derived($clock ? '/events#day-' + $clock.day.day : '/events#today');
+	let todayHref = $derived(
+		isGuidePublished('events') && $clock ? '/events#day-' + $clock.day.day : '/events#today'
+	);
 	let active = $derived(
 		page.url.pathname === '/glossary'
 			? 'glossary'
