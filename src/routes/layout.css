@@ -1,5 +1,14 @@
 @import 'tailwindcss';
 
+/* Black Ops One: locally hosted military stencil display font (SIL OFL 1.1). */
+@font-face {
+	font-family: 'Black Ops One';
+	src: url('/fonts/black-ops-one-latin-400-normal.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
 :root {
 	font-family:
 		Inter,
@@ -122,9 +131,12 @@ li {
 	position: sticky;
 	z-index: 20;
 	top: 0;
-	background: #100b20f5;
-	border-bottom: 1px solid #7950ad;
-	box-shadow: 0 3px 20px #0009;
+	background: rgb(16 11 32 / 75%);
+	border-bottom: 1px solid #c184ff;
+	box-shadow:
+		0 2px 4px #c277ff99,
+		0 5px 15px #983fff73,
+		0 10px 26px #7a23dc40;
 	backdrop-filter: blur(12px);
 }
 .header-inner {
@@ -457,18 +469,25 @@ li {
 .nav-card {
 	display: flex;
 	flex-direction: column;
-	border: 1px solid color-mix(in srgb, var(--accent), #272034 20%);
+	border: 1px solid var(--accent);
 	border-radius: 11px;
 	overflow: hidden;
 	background: #20152e;
-	box-shadow: 0 3px 14px #0006;
+	box-shadow:
+		0 0 4px color-mix(in srgb, var(--accent), transparent 25%),
+		0 0 13px color-mix(in srgb, var(--accent), transparent 68%),
+		0 3px 14px #0006;
 	transition:
 		transform 0.18s,
 		box-shadow 0.18s;
 }
-.nav-card:hover {
+.nav-card:hover,
+.nav-card:focus-visible {
 	transform: translateY(-3px);
-	box-shadow: 0 0 20px color-mix(in srgb, var(--accent), transparent 67%);
+	box-shadow:
+		0 0 6px color-mix(in srgb, var(--accent), transparent 10%),
+		0 0 22px color-mix(in srgb, var(--accent), transparent 40%),
+		0 5px 18px #0008;
 }
 .card-art {
 	aspect-ratio: 3/2;
@@ -755,7 +774,8 @@ html {
 	font-size: clamp(0.65rem, 2.5vw, 0.78rem);
 	font-weight: 700;
 	border-radius: 9px;
-	border: 1px solid transparent;
+	border: 1px solid #8751b573;
+	box-shadow: 0 0 5px #9a42e329;
 	white-space: nowrap;
 }
 .bottom-nav-inner svg,
@@ -771,14 +791,18 @@ html {
 .bottom-nav-inner > .selected {
 	color: #fff;
 	background: #392250;
-	border-color: #9260d5;
+	border-color: #c184ff;
+	box-shadow: 0 0 8px #a54aff80;
 }
 .bottom-nav .today-tab {
 	color: #ffce61;
+	border-color: #d5a6458a;
+	box-shadow: 0 0 5px #ffbc3833;
 }
 .bottom-nav .today-tab.selected {
 	background: #3a2a20;
-	border-color: #dbb455;
+	border-color: #ffe289;
+	box-shadow: 0 0 9px #ffbc386e;
 }
 .bottom-nav-inner > a:hover,
 .bottom-nav-inner > button:hover {
@@ -830,23 +854,38 @@ html {
 	max-height: min(65vh, calc(100dvh - 230px));
 }
 
-/* Keep the logo visibly centered, and retain the three-clock command bar below it. */
+/* Center the horizontal logo and title as one lockup above the clocks. */
 .header-inner {
 	grid-template-columns: 1fr;
 	justify-items: center;
 	gap: 6px;
 }
 .brand {
-	flex-direction: column;
-	text-align: center;
-	gap: 2px;
+	flex-direction: row;
+	text-align: left;
+	gap: clamp(8px, 2.6vw, 14px);
 	margin-inline: auto;
+	max-width: 100%;
+}
+.brand img {
+	width: clamp(48px, 13vw, 60px);
+	height: clamp(48px, 13vw, 60px);
+}
+.brand > span {
+	display: grid;
+	align-content: center;
+	gap: 3px;
+	min-width: 0;
 }
 .brand strong {
-	font-size: 0.86rem;
+	font-size: clamp(1.03rem, 5.3vw, 1.6rem);
+	line-height: 1.1;
+	letter-spacing: 0.015em;
 }
 .brand small {
-	font-size: 0.58rem;
+	font-size: clamp(0.62rem, 2.85vw, 0.86rem);
+	line-height: 1.2;
+	letter-spacing: 0.035em;
 }
 .clock-wrap {
 	grid-column: 1;
@@ -883,7 +922,7 @@ html {
 .day-panel,
 #shortcut,
 #speedups {
-	scroll-margin-top: 184px;
+	scroll-margin-top: 144px;
 }
 
 /* A footer-anchored search sheet, with a scrollable result list. */
@@ -989,4 +1028,16 @@ html {
 	.floating-search {
 		animation: none;
 	}
+}
+
+/* Stencil titles; body copy, times and small interface labels remain highly readable. */
+h1,
+h2,
+h3,
+.brand strong,
+.search-label {
+	font-family: 'Black Ops One', Impact, 'Arial Narrow', sans-serif;
+	font-weight: 400;
+	font-synthesis: none;
+	letter-spacing: 0.015em;
 }
